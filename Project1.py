@@ -26,13 +26,14 @@ class Project1:
         # Write approximately 1 to 5 lines of code:
         
         # find the list (L) of pairs (_word_, _tag_) in train_bag having _tag_ equal to tag.
+        tag_list = [pair for pair in train_bag if pair[1] == tag]
         # find the count of elements in list (L) - total number of times the passed tag occurred in train_bag
+        tag_count = len(tag_list)
         # find the number of times the word appears in pair <word, tag> of list (L)
-        
-
+        word_count = len([pair for pair in tag_list if pair[0] == word])
 
         # return the word count given tag and the count of elements in the list of pairs
-        return 
+        return word_count, tag_count
   
 
     # Programming question #2
@@ -53,13 +54,18 @@ class Project1:
         # Write approximately 1 to 5 lines of code:
 
         # find the list (T) of tags present in the pairs of train_bag <_word_, _tag_>
+        tags = [pair[1] for pair in train_bag]
         # count number of times t1 is present in the List (T)
+        count_t1 = len([tag for tag in tags if tag == t1])
         # count the number of times t2 appears after t1 in the List (T)
-        
+        count_t2_t1 = 0
+        for i in range(len(tags) -1):
+            if tags[i] == t1 and tags[i + 1] == t2:
+                count_t2_t1 += 1
 
 
         # return count for t2 after t1, and the count for t1
-        return 
+        return count_t2_t1, count_t1 
 
     # Programming question 3
     # Paste your answer for section 2.3 Programming Question #3 of Project 1 inside the 
@@ -88,12 +94,12 @@ class Project1:
             
             # Write approximately 1 to 5 lines of code to compute emission and state probabilities:
 
-            # calculate Emission probabilities
-            
+            count_w_given_tag, count_tag = word_given_tag(word, tag)
+            emission_p = count_w_given_tag / count_tag
             # calculate state probabilities
-            
-            # add state probability in the list 
-            
+            state_probability = transition_p * emission_p
+            # add state probability in the list
+            p.append(state_probability)
         return p
 
     
@@ -112,7 +118,12 @@ class Project1:
         # Write approximate 2-10 lines of code to create dictionay of <word, NER_tag> pairs.   
         # In a list of sents given as a tuple <word, pos, ner>, count how many words 
         # are there for each ner tag:
-        
+        for sent in sents:
+            for word, pos, ner in sent:
+                if ner in ner_tag_frequency:
+                    ner_tag_frequency[ner] += 1
+                else:
+                    ner_tag_frequency[ner] = 1
 
         return ner_tag_frequency
 
@@ -130,7 +141,7 @@ class Project1:
 
         word = sent[i][0]
         postag = sent[i][1]
-        
+
         features = {
             'bias': 1.0,
             'word.lower()': word.lower(),
@@ -140,10 +151,10 @@ class Project1:
             'word.istitle()': word.istitle(),
             'word.isdigit()': word.isdigit(),
             'postag': postag,
-            'postag[:2]': postag[:2],        
+            'postag[:2]': postag[:2],
         }
         if i > 0:
-            
+
 
             #find (i) previous word and (ii) postag for previous word.
             word1 = sent[i-1][0]
@@ -163,22 +174,27 @@ class Project1:
             })
         else:
             features['BOS'] = True
-            
+
         if i < len(sent)-1:
 
-            # Write approximately 8-10 lines of code to add features for the next word.        
+            # Write approximately 8-10 lines of code to add features for the next word.
             #find (i) next word and (ii) postag for next word.
-            
+            word1 = sent[i+1][0]
+            postag1 = sent[i+1][1]
+
             # Add the following features for the next word:
             # lowercased version of the word
             # value indicating whether word is title
             # value indicating whether word is uppercase
             # POS tag of the word
             features.update({
-                
-                
+                '+1:word.lower()': word1.lower(),
+                '+1:word.istitle()': word1.istitle(),
+                '+1:word.isupper()': word1.isupper(),
+                '+1:postag': postag1,
+                '+1:postag[:2]': postag1[:2],
             })
         else:
             features['EOS'] = True
-                    
+
         return features
